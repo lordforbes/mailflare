@@ -273,7 +273,7 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 		await dispatchWebhooks(env, input.userId, "message.outbound", {
 			messageId,
 			providerMessageId: response.messageId,
-			from: sender.fromAddr,
+			from,
 			to: toAddr,
 			cc: cc.length ? joinEmailAddressList(cc) : undefined,
 			subject: input.subject,
