@@ -236,6 +236,14 @@ Removing the last passkey (`DELETE /api/settings/passkeys/:id`) is allowed when 
 
 Terms combine with AND. Admins can check or rebuild the index with `GET` / `POST /api/admin/search-index`; triggers keep it current, so a rebuild is only needed after restoring a backup made before the index existed.
 
+## Reading one message
+
+`GET /api/v1/messages/<id>` (API key, `read` scope) returns `{ "message": … }`, the same shape as a row of `GET /api/v1/messages`. A key limited to some mailboxes sees only messages in them, and the key's user must be able to read the message's mailbox; anything else answers 404.
+
+## Webhook payloads
+
+`message.inbound` carries `messageId`, `from`, `to`, `cc`, `subject`, `threadId` and the spam verdict. `message.outbound` carries `messageId`, `providerMessageId`, `from`, `to`, `cc`, `subject` and `threadId`. Each delivery is `{ "type": <event>, "data": <payload> }`, signed with `X-Email-Platform-Signature`: the hex HMAC-SHA256 of the body with the webhook's secret.
+
 ## Real-time updates
 
 Mailflare uses a Durable Object WebSocket hub to notify connected users after an inbound message is stored. Mailbox owners, the domain administrator, and delegated users receive events for mailboxes they can access.
