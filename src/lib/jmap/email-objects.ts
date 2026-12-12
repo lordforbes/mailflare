@@ -125,6 +125,7 @@ export function buildEmailObject(row: MessageRow, attachments: AttachmentRow[], 
 		replyTo: toAddressObjects(row.replyTo),
 		subject: row.subject,
 		sentAt,
+		headers: storedHeaders(row),
 		hasAttachment: attached.length > 0,
 		preview,
 		bodyStructure: structure,
@@ -154,6 +155,20 @@ export async function loadAttachmentsByMessage(ctx: JmapContext, messageIds: str
 	return result;
 }
 
+/**
+ * The message's top-level header fields (RFC 8621 §4.1.3 `headers`), as far as they are stored:
+ * clients that build their message list from them (MailCraft does) showed every row blank.
+ * Bcc is left out, as a received copy would not carry it.
+ */
+const STORED_HEADERS = ["Date", "From", "To", "Cc", "Reply-To", "Subject", "Message-ID", "In-Reply-To", "References"];
+
+export function storedHeaders(row: MessageRow): { name: string; value: string }[] {
+	return STORED_HEADERS.flatMap((name) => {
+		const value = resolveHeaderProperty(row, `header:${name}`);
+		return typeof value === "string" && value.trim() ? [{ name, value }] : [];
+	});
+}
+
 /** `header:Name[:asForm]` properties, answered from stored fields; unknown headers are null. */
 export function resolveHeaderProperty(row: MessageRow, property: string): unknown {
 	const [, name, form] = property.split(":");
@@ -170,6 +185,8 @@ export function resolveHeaderProperty(row: MessageRow, property: string): unknow
 				return row.ccAddr;
 			case "bcc":
 				return row.bccAddr;
+			case "reply-to":
+				return row.replyTo;
 			case "message-id":
 				return row.providerMessageId;
 			case "in-reply-to":
